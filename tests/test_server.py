@@ -1,5 +1,22 @@
 """Offline tests for api/server.py endpoints."""
 
+import io
+import json
+import zipfile
+
+
+def test_export_counts_unknown_site_once(client):
+    urls = ["https://unknown.invalid/guide", "https://modal.com/docs/guide"]
+    response = client.post("/export/zip", json={"urls": urls, "cached_only": True})
+    assert response.status_code == 200
+    with zipfile.ZipFile(io.BytesIO(response.content)) as archive:
+        manifest = json.loads(archive.read("manifest.json"))
+
+    assert manifest["unknown_sites"] == 1
+    assert manifest["miss"] == 1
+    assert manifest["error"] == 1
+    assert response.headers["X-Export-Error"] == "1"
+
 
 def test_health(client):
     assert client.get("/health").json() == {"status": "healthy"}

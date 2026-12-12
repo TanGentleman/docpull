@@ -1011,7 +1011,7 @@ async def _build_export_zip(request: ExportRequest) -> tuple[bytes, dict]:
             manifest = {
                 "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
                 "total_urls": len(urls), "ok": ok, "cached": cached_n, "scraped": scraped_n,
-                "miss": miss_n, "error": error_n + len(unknown_urls),
+                "miss": miss_n, "error": error_n,
                 "unknown_sites": len(unknown_urls), "entries": manifest_entries,
             }
             zf.writestr("manifest.json", json.dumps(manifest, indent=2))
@@ -1020,7 +1020,7 @@ async def _build_export_zip(request: ExportRequest) -> tuple[bytes, dict]:
 
     stats = {
         "total": len(urls), "ok": ok, "cached": cached_n, "scraped": scraped_n,
-        "miss": miss_n, "error": error_n + len(unknown_urls), "unknown_sites": len(unknown_urls),
+        "miss": miss_n, "error": error_n, "unknown_sites": len(unknown_urls),
     }
     zip_buffer.seek(0)
     return zip_buffer.read(), stats
